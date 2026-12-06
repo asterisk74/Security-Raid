@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Panel principal{% endblock %}
+{% block breadcrumb %}Panel principal{% endblock %}
+{% block content %}
+<section class="welcome-band">
+  <div><span class="section-overline">CENTRO DE OPERACIONES</span><h1>Bienvenido, {{ session['usuario']['nombre'] }}</h1>
+  <p>Consulta la actividad del sistema y gestiona tus incidentes de acuerdo con los permisos asignados a tu cuenta.</p></div>
+  {% if permitido('casos:crear') %}<a class="btn btn-primary" href="{{ url_for('nuevo_web') }}"><span aria-hidden="true">＋</span> Registrar incidente</a>{% endif %}
+</section>
+{% if estado != 200 %}
+  <div class="notice warning">No se pudieron cargar las estadísticas (HTTP {{ estado }}). Comprueba la conexión a Keycloak, los tokens y los permisos.</div>
+{% else %}
+  <div class="metric-grid {% if datos.visibilidad == 'publica' %}only-public{% endif %}">
+    {% if datos.visibilidad == 'publica' %}
+    <article class="metric-card"><div class="metric-head"><span>Incidentes resueltos</span><span class="metric-icon icon-green">✓</span></div><strong>{{ datos.resueltos|default(0) }}</strong><small>Resumen público, sin detalles internos</small></article>
+    {% else %}
+    <article class="metric-card"><div class="metric-head"><span>Total de incidentes</span><span class="metric-icon icon-blue">▦</span></div><strong>{{ datos.total|default(0) }}</strong><small>{{ 'Casos de tu cuenta' if datos.visibilidad == 'propia' else 'Casos visibles para tu rol' }}</small></article>
+    <article class="metric-card"><div class="metric-head"><span>Abiertos</span><span class="metric-icon icon-orange">!</span></div><strong>{{ datos.abiertos|default(0) }}</strong><small>Pendientes de revisión</small></article>
+    <article class="metric-card"><div class="metric-head"><span>En revisión</span><span class="metric-icon icon-blue">↻</span></div><strong>{{ datos.en_revision|default(0) }}</strong><small>En proceso de atención</small></article>
+    <article class="metric-card"><div class="metric-head"><span>Resueltos</span><span class="metric-icon icon-green">✓</span></div><strong>{{ datos.resueltos|default(0) }}</strong><small>Casos finalizados</small></article>
+    {% endif %}
+  </div>
+{% endif %}
+<div class="dashboard-columns">
+  <section class="panel-card recent-card">
+    <div class="panel-heading"><div><span class="section-overline">ACTIVIDAD RECIENTE</span><h2>Incidentes registrados</h2></div>
+      {% if permitido('casos:listar') %}<a class="text-link" href="{{ url_for('incidentes_web') }}">Ver todos <span aria-hidden="true">→</span></a>{% endif %}
+    </div>
+    {% if not permitido('casos:listar') %}<div class="empty-state"><span>◈</span><strong>Sin acceso a incidentes internos</strong><p>Tu rol solo permite consultar la información autorizada.</p></div>
+    {% elif estado_casos != 200 %}<p class="notice warning">No fue posible consultar los casos (HTTP {{ estado_casos }}).</p>
+    {% elif recientes %}
+      <div class="table-scroll"><table class="data-table"><thead><tr><th>Incidente</th><th>Prioridad</th><th>Estado</th><th>Registrado</th></tr></thead><tbody>
+      {% for caso in recientes %}<tr><td><a class="table-title" href="{{ url_for('detalle_web', identificador=caso.id) }}">{{ caso.titulo }}</a><small>INC-{{ '%04d' % caso.id }}</small></td><td><span class="status priority-{{ caso.prioridad }}">{{ caso.prioridad|capitalize }}</span></td><td><span class="status state-{{ caso.estado }}">{{ {'en_revision':'En revisión','abierto':'Abierto','resuelto':'Resuelto'}.get(caso.estado,caso.estado) }}</span></td><td class="muted">{{ caso.creado_en[:10] if caso.creado_en else '—' }}</td></tr>{% endfor %}
+      </tbody></table></div>
+    {% else %}<div class="empty-state"><span>▤</span><strong>No hay incidentes registrados</strong><p>Los casos creados aparecerán aquí después de su registro.</p></div>{% endif %}
+  </section>
+  <aside class="dashboard-aside">
+    <section class="panel-card quick-actions"><div class="panel-heading"><div><span class="section-overline">ACCESOS DIRECTOS</span><h2>Acciones rápidas</h2></div></div>
+      {% if permitido('casos:crear') %}<a class="quick-link strong" href="{{ url_for('nuevo_web') }}"><span>＋</span> Crear incidente <b>↗</b></a>{% endif %}
+      {% if permitido('casos:listar') %}<a class="quick-link" href="{{ url_for('incidentes_web') }}"><span>☰</span> Consultar casos <b>↗</b></a>{% endif %}
+      <a class="quick-link" href="{{ url_for('estadisticas_web') }}"><span>▥</span> Ver estadísticas <b>↗</b></a>
+      {% if permitido('auditoria:leer') %}<a class="quick-link" href="{{ url_for('auditoria_web') }}"><span>◷</span> Revisar auditoría <b>↗</b></a>{% endif %}
+    </section>
+    <section class="panel-card identity-card"><span class="section-overline">IDENTIDAD Y CONTROL</span><h2>Tu sesión</h2><div class="identity-row"><span>Usuario</span><strong>{{ session['usuario']['nombre'] }}</strong></div><div class="identity-row"><span>Rol(es)</span><strong>{{ roles_web|sort|join(', ') if roles_web else 'Ninguno' }}</strong></div><p>La API comprueba los permisos de cada operación, independientemente de las opciones visibles en el menú.</p></section>
+  </aside>
+</div>
+{% endblock %}

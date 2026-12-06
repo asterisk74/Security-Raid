@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block title %}Configuración{% endblock %}
+{% block breadcrumb %}Configuración{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="section-overline">ADMINISTRACIÓN</span><h1>Configuración del sistema</h1><p>Funciones administrativas de la aplicación, independientes de la consola de Keycloak.</p></div></div>
+<section class="panel-card form-panel">{% if estado != 200 %}<div class="notice warning">Acceso denegado o servicio no disponible (HTTP {{ estado }}).</div>{% else %}<div class="form-intro"><span class="form-intro-icon">⚙</span><div><h2>Preferencias del portal</h2><p>Las modificaciones se registran en auditoría y requieren permisos administrativos.</p></div></div>
+<form method="post" action="{{ url_for('administracion_web') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label class="field"><span>Alertas del sistema</span><select name="alertas_habilitadas"><option value="true" {% if datos.alertas_habilitadas %}selected{% endif %}>Habilitadas</option><option value="false" {% if not datos.alertas_habilitadas %}selected{% endif %}>Deshabilitadas</option></select><small>Parámetro de ejemplo de la aplicación; todavía no envía notificaciones automáticas.</small></label><div class="form-actions"><button type="submit" class="btn btn-primary">Guardar configuración</button></div></form>{% endif %}</section>
+{% endblock %}

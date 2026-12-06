@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Registrar incidente{% endblock %}
+{% block breadcrumb %}Nuevo incidente{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="section-overline">REPORTE DE SEGURIDAD</span><h1>Registrar incidente</h1><p>Describe lo ocurrido. El sistema identificará automáticamente a tu usuario mediante Keycloak.</p></div><a class="btn btn-outline" href="{{ url_for('incidentes_web') }}">← Volver</a></div>
+<section class="panel-card form-panel"><div class="form-intro"><span class="form-intro-icon">＋</span><div><h2>Nuevo reporte</h2><p>Completa los campos para crear un registro en la base de datos de incidentes.</p></div></div>
+<form method="post" action="{{ url_for('nuevo_web') }}" class="incident-form">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label class="field"><span>Título del incidente <b>*</b></span><input type="text" name="titulo" minlength="3" maxlength="160" required placeholder="Ej.: Correo de phishing recibido" value="{{ request.form.get('titulo','') }}"><small>Entre 3 y 160 caracteres.</small></label>
+<label class="field"><span>Descripción <b>*</b></span><textarea name="descripcion" minlength="5" maxlength="4000" rows="7" required placeholder="Indica qué sucedió, cuándo se detectó y qué recursos fueron afectados.">{{ request.form.get('descripcion','') }}</textarea><small>Entre 5 y 4.000 caracteres; no incluyas contraseñas ni tokens.</small></label>
+<div class="form-grid"><label class="field"><span>Prioridad <b>*</b></span><select name="prioridad" required>{% for id,txt in [('baja','Baja'),('media','Media'),('alta','Alta'),('critica','Crítica')] %}<option value="{{ id }}" {% if request.form.get('prioridad','media')==id %}selected{% endif %}>{{ txt }}</option>{% endfor %}</select></label>
+<div class="read-only-note"><span>Estado inicial</span><strong>Abierto</strong><small>Se asigna automáticamente al registrar el incidente.</small></div></div>
+<div class="form-actions"><a class="btn btn-outline" href="{{ url_for('incidentes_web') }}">Cancelar</a><button class="btn btn-primary" type="submit">Registrar incidente <span aria-hidden="true">→</span></button></div>
+</form></section>
+{% endblock %}

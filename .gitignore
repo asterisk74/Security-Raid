@@ -1,0 +1,27 @@
+# Secretos y datos de ejecución
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+.sessions/
+instance/
+certs/
+__pycache__/
+*.py[cod]
+*.db
+*.db-*
+*.sqlite*
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.pcap*
+*.log
+*.bak
+*.zip
+*.tar.gz
+backups/
+*.ldif
+realm-export*.json

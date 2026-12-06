@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Editar incidente{% endblock %}
+{% block breadcrumb %}Editar incidente{% endblock %}
+{% block content %}
+{% if not caso %}<div class="page-heading"><div><h1>Edición no disponible</h1><p>No puedes modificar este incidente (HTTP {{ estado }}).</p></div></div><a class="btn btn-outline" href="{{ url_for('incidentes_web') }}">← Volver</a>
+{% else %}
+<div class="page-heading"><div><span class="section-overline">INC-{{ '%04d' % caso.id }}</span><h1>Editar incidente</h1><p>Solo se habilitan los campos permitidos por tu rol. La API volverá a verificar los cambios.</p></div><a class="btn btn-outline" href="{{ url_for('detalle_web', identificador=caso.id) }}">Cancelar</a></div>
+<section class="panel-card form-panel"><form class="incident-form" method="post" action="{{ url_for('editar_web', identificador=caso.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{% if 'titulo' in campos %}<label class="field"><span>Título</span><input name="titulo" minlength="3" maxlength="160" required value="{{ caso.titulo }}"></label>{% endif %}
+{% if 'descripcion' in campos %}<label class="field"><span>Descripción</span><textarea name="descripcion" minlength="5" maxlength="4000" rows="6" required>{{ caso.descripcion }}</textarea></label>{% endif %}
+<div class="form-grid">
+{% if 'prioridad' in campos %}<label class="field"><span>Prioridad</span><select name="prioridad">{% for id,txt in [('baja','Baja'),('media','Media'),('alta','Alta'),('critica','Crítica')] %}<option value="{{ id }}" {% if caso.prioridad==id %}selected{% endif %}>{{ txt }}</option>{% endfor %}</select></label>{% endif %}
+{% if 'estado' in campos %}<label class="field"><span>Estado</span><select name="estado">{% for id,txt in [('abierto','Abierto'),('en_revision','En revisión'),('resuelto','Resuelto')] %}<option value="{{ id }}" {% if caso.estado==id %}selected{% endif %}>{{ txt }}</option>{% endfor %}</select></label>{% endif %}
+</div><div class="form-actions"><a class="btn btn-outline" href="{{ url_for('detalle_web', identificador=caso.id) }}">Cancelar</a><button type="submit" class="btn btn-primary">Guardar cambios</button></div></form></section>{% endif %}
+{% endblock %}

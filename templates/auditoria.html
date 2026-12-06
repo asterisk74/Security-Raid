@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}Auditoría{% endblock %}
+{% block breadcrumb %}Auditoría{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="section-overline">TRAZABILIDAD</span><h1>Registros de auditoría</h1><p>Operaciones almacenadas por la aplicación para los roles autorizados.</p></div></div>
+<section class="panel-card">{% if estado != 200 %}<div class="notice warning">Acceso denegado o servicio no disponible (HTTP {{ estado }}).</div>{% elif not eventos %}<div class="empty-state"><span>◷</span><strong>No hay operaciones registradas</strong><p>Los eventos de creación, modificación y otras operaciones aparecerán aquí.</p></div>{% else %}
+<div class="table-scroll"><table class="data-table"><thead><tr><th>Evento</th><th>Operación</th><th>Recurso</th><th>Actor</th><th>Actor (sub)</th><th>Fecha</th></tr></thead><tbody>{% for evento in eventos %}<tr><td class="table-id">#{{ evento.id }}</td><td><span class="status state-en_revision">{{ evento.accion }}</span></td><td>{{ evento.recurso }}</td><td>{{ evento.actor_usuario or 'Nombre no disponible' }}</td><td class="mono muted">{{ evento.actor_sub }}</td><td class="muted">{{ evento.fecha[:16]|replace('T',' ') if evento.fecha else '—' }}</td></tr>{% endfor %}</tbody></table></div>
+<p class="footnote">Se muestran hasta 100 eventos. Esta pantalla no sustituye los eventos de inicio de sesión registrados por Keycloak.</p>{% endif %}</section>
+{% endblock %}

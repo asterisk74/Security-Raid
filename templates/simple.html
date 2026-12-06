@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% block title %}{{ titulo }}{% endblock %}{% block content %}
+<div class="heading"><div><h1>{{ titulo }}</h1><p>El contenido depende del rol autenticado y de la API.</p></div></div>
+{% if estado != 200 %}<div class="notice warning">Acceso no autorizado o servicio no disponible ({{ estado }}).</div>
+{% else %}<div class="card"><pre>{{ datos | tojson(indent=2) }}</pre></div>{% endif %}
+{% endblock %}

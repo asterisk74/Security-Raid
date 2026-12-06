@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Estadísticas{% endblock %}
+{% block breadcrumb %}Estadísticas{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="section-overline">VISIBILIDAD CONTROLADA</span><h1>Estadísticas</h1><p>Resumen calculado por la API sobre los datos autorizados para tu rol.</p></div></div>
+{% if estado != 200 %}<div class="notice warning">No se pudieron consultar las estadísticas (HTTP {{ estado }}).</div>
+{% elif datos.visibilidad == 'publica' %}<div class="metric-grid only-public"><article class="metric-card"><div class="metric-head"><span>Incidentes resueltos</span><span class="metric-icon icon-green">✓</span></div><strong>{{ datos.resueltos|default(0) }}</strong><small>Resumen público, sin identificar personas ni incidentes.</small></article></div>
+{% else %}
+<div class="metric-grid"><article class="metric-card"><div class="metric-head"><span>Total visible</span><span class="metric-icon icon-blue">▦</span></div><strong>{{ datos.total }}</strong></article><article class="metric-card"><div class="metric-head"><span>Abiertos</span><span class="metric-icon icon-orange">!</span></div><strong>{{ datos.abiertos }}</strong></article><article class="metric-card"><div class="metric-head"><span>En revisión</span><span class="metric-icon icon-blue">↻</span></div><strong>{{ datos.en_revision }}</strong></article><article class="metric-card"><div class="metric-head"><span>Resueltos</span><span class="metric-icon icon-green">✓</span></div><strong>{{ datos.resueltos }}</strong></article></div>
+<div class="dashboard-columns"><section class="panel-card"><span class="section-overline">CLASIFICACIÓN</span><h2>Incidentes por prioridad</h2>
+{% for prioridad, nombre in [('critica','Crítica'),('alta','Alta'),('media','Media'),('baja','Baja')] %}{% set valor = datos.por_prioridad.get(prioridad,0) %}<div class="bar-row"><div><strong>{{ nombre }}</strong><span>{{ valor }}</span></div><div class="bar-track"><div class="bar-fill bar-{{ prioridad }}" data-bar-width="{{ ((valor / (datos.total or 1))*100)|round(1) }}"></div></div></div>{% endfor %}
+</section><aside class="dashboard-aside"><section class="panel-card"><span class="section-overline">SEGUIMIENTO</span><h2>Información de la consulta</h2><div class="detail-fact"><span>Visibilidad</span><strong>{{ 'Solo tus incidentes' if datos.visibilidad=='propia' else 'Incidentes propios o asignados' if datos.visibilidad=='asignada' else 'Incidentes internos autorizados' }}</strong></div><div class="detail-fact"><span>Prioridad crítica</span><strong>{{ datos.criticos }}</strong></div><p>Las cifras se calculan a partir de los datos registrados, sin utilizar valores ilustrativos.</p></section></aside></div>
+{% endif %}
+{% endblock %}
